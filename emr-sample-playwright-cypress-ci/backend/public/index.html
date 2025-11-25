@@ -1,0 +1,46 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>EMR – Playwright & Cypress</title>
+<style>body{font-family:Arial;margin:24px} .card{border:1px solid #ddd;border-radius:12px;padding:16px;margin-bottom:16px}</style>
+</head>
+<body>
+  <h1>EMR – Playwright & Cypress Demo</h1>
+  <div class="card">
+    <h2>Create Patient</h2>
+    <label>First Name <input id="firstName"/></label><br/>
+    <label>Last Name <input id="lastName"/></label><br/>
+    <label>DOB <input id="dob" type="date"/></label><br/>
+    <label>Insurance ID <input id="insuranceId"/></label><br/>
+    <button id="createBtn">Create</button>
+  </div>
+  <div class="card">
+    <h2>Patients</h2>
+    <button id="refreshBtn">Refresh</button>
+    <table id="patientTable"><thead><tr><th>ID</th><th>Name</th><th>DOB</th><th>Insurance</th></tr></thead><tbody></tbody></table>
+  </div>
+<script>
+async function createPatient(){
+  const body = {
+    firstName: document.getElementById('firstName').value.trim(),
+    lastName: document.getElementById('lastName').value.trim(),
+    dob: document.getElementById('dob').value,
+    insuranceId: document.getElementById('insuranceId').value.trim()
+  };
+  const res = await fetch('/api/patients', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)});
+  const data = await res.json();
+  alert(res.ok ? 'Created id '+data.id : 'Error: '+data.error);
+  loadPatients();
+}
+async function loadPatients(){
+  const res = await fetch('/api/patients');
+  const data = await res.json();
+  const tbody = document.querySelector('#patientTable tbody');
+  tbody.innerHTML = data.map(p=>`<tr><td>${p.id}</td><td>${p.firstName} ${p.lastName}</td><td>${p.dob||''}</td><td>${p.insuranceId||''}</td></tr>`).join('');
+}
+document.getElementById('createBtn').addEventListener('click', createPatient);
+document.getElementById('refreshBtn').addEventListener('click', loadPatients);
+loadPatients();
+</script>
+</body>
+</html>
